@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>🔐 אמילי שקד – חדר בריחה</title>
+<meta property="og:title" content="🔐 אמילי שקד – חדר בריחה">
+<meta property="og:description" content="משחק חדר בריחה לכיתה ח׳">
+<style>
+:root{
+  --bg:#070b14; --bg2:#0e1526; --panel:#111a2e; --panel2:#16213a;
+  --line:#24345a; --text:#e6ecff; --muted:#9aa8c9;
+  --cyan:#22e4ff; --magenta:#ff3fb4; --lime:#9dff3f; --amber:#ffc53d; --red:#ff4d5e;
+  --radius:16px;
+  --font:system-ui,-apple-system,"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-block-size:100%}
+body{
+  font-family:var(--font); color:var(--text); background:var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(34,228,255,.12), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(255,63,180,.12), transparent 45%),
+    linear-gradient(rgba(36,52,90,.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36,52,90,.25) 1px, transparent 1px);
+  background-size:auto,auto,32px 32px,32px 32px;
+  line-height:1.6; font-size:17px; min-block-size:100vh;
+}
+button{font-family:inherit}
+.wrap{max-inline-size:860px;margin-inline:auto;padding:12px 14px 40px}
+/* top bar */
+.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  padding:10px 12px;background:rgba(17,26,46,.85);border:1px solid var(--line);border-radius:var(--radius);
+  position:sticky;inset-block-start:8px;z-index:20;backdrop-filter:blur(6px)}
+.brand{font-weight:800;color:var(--cyan);font-size:1rem;text-shadow:0 0 10px rgba(34,228,255,.5)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-variant-numeric:tabular-nums;font-weight:700}
+.stat.time{color:var(--lime)} .stat.score{color:var(--amber)}
+.iconbtn{min-inline-size:44px;min-block-size:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:1.15rem;cursor:pointer}
+.iconbtn:hover{border-color:var(--cyan)}
+/* progress */
+.progress{display:flex;gap:6px;margin-block:14px 8px}
+.progress span{flex:1;block-size:8px;border-radius:99px;background:var(--line)}
+.progress span.done{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.progress span.cur{background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.45}}
+/* inventory */
+.inventory{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px dashed var(--line);border-radius:var(--radius);background:rgba(14,21,38,.7)}
+.inventory .lbl{color:var(--muted);font-size:.9rem;margin-inline-end:4px}
+.slot{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);min-block-size:44px;font-weight:800;font-size:1.15rem}
+.slot.empty{opacity:.4}
+.slot svg{inline-size:28px;block-size:28px}
+.slot.new{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+/* panels */
+.screen{display:none}
+.screen.active{display:block;animation:fadein .4s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.panel{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-block-start:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+h1{font-size:clamp(1.7rem,6vw,2.6rem);margin:0 0 6px;line-height:1.2;
+  background:linear-gradient(90deg,var(--cyan),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:0 0 8px;color:var(--cyan);font-size:1.4rem}
+.badge{display:inline-block;padding:6px 16px;border-radius:999px;font-weight:800;font-size:1.1rem;color:#0b0f1a;background:var(--lime);box-shadow:0 0 16px rgba(157,255,63,.6);margin-block:6px 12px}
+.story{color:var(--muted);font-size:1.02rem}
+.story b{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-block-size:52px;padding:10px 22px;border-radius:14px;border:2px solid var(--cyan);background:rgba(34,228,255,.1);color:var(--text);font-size:1.1rem;font-weight:800;cursor:pointer;transition:transform .1s, box-shadow .2s}
+.btn:hover{box-shadow:0 0 16px rgba(34,228,255,.5)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(90deg,var(--cyan),#3d8bff);color:#04121c;border-color:transparent}
+.btn.magenta{border-color:var(--magenta);background:rgba(255,63,180,.12)}
+.btn.hint{border-color:var(--amber);background:rgba(255,197,61,.1)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-block-start:14px}
+.notebook{background:#0a1020;border:1px solid var(--line);border-inline-start:4px solid var(--magenta);border-radius:12px;padding:14px 16px;margin-block:12px;font-size:1.08rem}
+.eq{direction:ltr;text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:1.35rem;color:var(--lime);margin-block:6px}
+.cipher{direction:rtl;text-align:center;font-size:1.6rem;letter-spacing:.12em;color:var(--magenta);font-weight:800;word-spacing:.5em;text-shadow:0 0 10px rgba(255,63,180,.5);margin-block:10px}
+/* lock */
+.lock{margin-block-start:14px;padding:14px;border-radius:var(--radius);background:#0a0f1d;border:2px solid var(--line)}
+.lock.shake{animation:shake .45s;border-color:var(--red)}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.display{direction:ltr;text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:2rem;letter-spacing:.4em;padding:10px;border-radius:12px;background:#050810;border:1px solid var(--line);color:var(--lime);min-block-size:64px;text-shadow:0 0 10px rgba(157,255,63,.6)}
+.keypad{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-block-start:10px;max-inline-size:360px;margin-inline:auto}
+.key{min-block-size:58px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:1.5rem;font-weight:800;cursor:pointer}
+.key:active{background:var(--line)}
+.key.ok{background:var(--lime);color:#0b0f1a;border-color:transparent}
+.key.del{color:var(--amber)}
+.textin{inline-size:100%;min-block-size:56px;font-size:1.5rem;text-align:center;border-radius:12px;border:1px solid var(--line);background:#050810;color:var(--lime);font-family:inherit}
+.textin:focus{outline:2px solid var(--cyan)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-block-start:10px}
+.choice{min-block-size:56px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:1.1rem;font-weight:700;cursor:pointer}
+.choice:hover{border-color:var(--cyan)}
+.feedback{min-block-size:1.6em;margin-block-start:10px;font-weight:700;text-align:center}
+.feedback.bad{color:var(--red)} .feedback.good{color:var(--lime)}
+.hints{margin-block-start:10px;display:grid;gap:8px}
+.hintbox{background:rgba(255,197,61,.08);border:1px solid rgba(255,197,61,.4);border-radius:12px;padding:10px 12px;color:#ffe3a1;animation:fadein .3s}
+.robots{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-block:12px}
+.robot{background:#0a1020;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.robot .nm{color:var(--cyan);font-weight:800}
+.scales{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-block:10px}
+.scales svg{inline-size:100%;block-size:auto;background:#0a1020;border:1px solid var(--line);border-radius:12px}
+.question svg{max-inline-size:340px;inline-size:100%;block-size:auto;display:block;margin-inline:auto}
+.cards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-block:12px}
+.card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px;border-radius:12px;background:#0a1020;border:1px solid var(--line);min-inline-size:90px}
+.card svg{inline-size:44px;block-size:44px}
+.card .d{font-size:1.6rem;font-weight:900;color:var(--amber)}
+/* overlay */
+.overlay{position:fixed;inset:0;background:rgba(3,6,12,.82);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.show{display:flex}
+.modal{background:linear-gradient(180deg,var(--panel),var(--bg2));border:2px solid var(--lime);border-radius:20px;padding:22px;max-inline-size:440px;inline-size:100%;text-align:center;box-shadow:0 0 40px rgba(157,255,63,.35);animation:pop .5s}
+.modal.warn{border-color:var(--amber);box-shadow:0 0 40px rgba(255,197,61,.3)}
+.biglock{font-size:4rem;animation:unlock 1s ease}
+@keyframes unlock{0%{transform:rotate(-20deg) scale(.6)}60%{transform:rotate(10deg) scale(1.2)}100%{transform:none}}
+.confetti{position:fixed;inset-block-start:-20px;inline-size:10px;block-size:14px;z-index:60;pointer-events:none;animation:fall linear forwards;border-radius:2px}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.7}}
+/* certificate */
+.cert{text-align:center;border:3px double var(--amber);background:radial-gradient(circle at 50% 0%,rgba(255,197,61,.15),transparent 60%),var(--panel)}
+.cert h2{color:var(--amber);font-size:1.8rem}
+.cert .nm{font-size:2rem;font-weight:900;color:var(--lime);text-shadow:0 0 12px rgba(157,255,63,.5)}
+.certgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-block:16px}
+.certgrid div{background:#0a1020;border:1px solid var(--line);border-radius:12px;padding:10px}
+.certgrid b{display:block;font-size:1.4rem;color:var(--cyan);font-variant-numeric:tabular-nums}
+.small{font-size:.9rem;color:var(--muted)}
+.sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:520px){
+  body{font-size:16px}
+  .panel{padding:14px}
+  .brand{inline-size:100%;text-align:center}
+  .topbar{justify-content:center}
+  .cipher{font-size:1.25rem}
+  .eq{font-size:1.15rem}
+}
+@media print{
+  .topbar,.inventory,.progress,.row,.overlay{display:none!important}
+  body{background:#fff;color:#000}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">🔐 אמילי שקד – חדר בריחה</div>
+    <div class="stats">
+      <span class="stat time" title="זמן">⏱️ <span id="timeVal">00:00</span></span>
+      <span class="stat score" title="ניקוד">⭐ <span id="scoreVal">1000</span></span>
+      <button class="iconbtn" id="muteBtn" type="button" aria-label="השתקה">🔊</button>
+      <button class="iconbtn" id="restartBtn" type="button" aria-label="התחלה מחדש" title="התחלה מחדש">🔄</button>
+    </div>
+  </header>
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="inventory" id="inventory" aria-label="רמזים שנאספו"></div>
+
+  <!-- start screen -->
+  <section class="screen" id="startScreen">
+    <div class="panel" style="text-align:center">
+      <div style="font-size:3.4rem">🧪🔬🔐</div>
+      <h1>🔐 אמילי שקד – חדר בריחה</h1>
+      <div class="badge">לכיתה ח׳</div>
+      <p class="story">אמילי התעוררה במעבדה המסתורית של <b>ד״ר קוונטוֹב</b> – מדען מטורף שנעל אותה מאחורי <b>5 דלתות</b>.
+        כל דלת נעולה במנעול חכם: מתמטיקה, צפנים, לוגיקה, חשיבה חזותית – ובסוף מנעול משולב שבנוי מהרמזים שתאספי בדרך.</p>
+      <p class="story">💡 אפשר לבקש עד 3 רמזים בכל חדר (כל רמז עולה <b>40 נקודות</b>), וכל ניסיון שגוי עולה <b>15 נקודות</b>. השעון רץ! ההתקדמות נשמרת אוטומטית.</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" id="startBtn" type="button">🚀 התחילי לברוח</button>
+        <button class="btn" id="continueBtn" type="button">▶️ המשך מהמקום שעצרת</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- room screen -->
+  <section class="screen" id="roomScreen">
+    <div class="panel">
+      <h2 id="roomTitle"></h2>
+      <div class="story" id="roomStory"></div>
+      <div id="roomPuzzle"></div>
+      <div class="lock" id="lock"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="row">
+        <button class="btn hint" id="hintBtn" type="button">💡 רמז</button>
+        <span class="small" id="hintInfo"></span>
+      </div>
+      <div class="hints" id="hints"></div>
+    </div>
+  </section>
+
+  <!-- certificate -->
+  <section class="screen" id="certScreen">
+    <div class="panel cert">
+      <div style="font-size:3.4rem">🏆🔓🎉</div>
+      <h2>תעודת בריחה</h2>
+      <div class="nm">אמילי שקד ברחה מהמעבדה!</div>
+      <p class="story">פיצחת את כל 5 המנעולים של ד״ר קוונטוֹב – מתמטיקה, צופן אתב״ש, לוגיקה, מאזניים ומנעול משולב.</p>
+      <div class="certgrid">
+        <div>⏱️ זמן<b id="cTime"></b></div>
+        <div>⭐ ניקוד<b id="cScore"></b></div>
+        <div>💡 רמזים<b id="cHints"></b></div>
+        <div>❌ טעויות<b id="cWrong"></b></div>
+        <div>📅 תאריך<b id="cDate"></b></div>
+      </div>
+      <p class="story" id="cRank"></p>
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" id="printBtn" type="button">🖨️ הדפסת התעודה</button>
+        <button class="btn magenta" id="playAgainBtn" type="button">🔄 משחק חדש</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="modal" id="modal">
+    <div class="biglock" id="ovIcon">🔓</div>
+    <h2 id="ovTitle"></h2>
+    <div class="story" id="ovText"></div>
+    <div id="ovExtra"></div>
+    <div class="row" style="justify-content:center" id="ovButtons"></div>
+  </div>
+</div>
+
+<script id="puzzle-data">
+const PUZZLES = {
+  room1: { a1: 3, b1: 2, c1: 109, a2: 2, b2: -1, c2: 5, answer: "1729" },
+  room2: {
+    cipher: "ציואס כקכא צשתצ צפת צימכצ סמגפא",
+    plain: "המפתח לדלת הבאה הוא המילה חירות",
+    answer: "חירות",
+    alsoAccept: ["חרות"]
+  },
+  room3: {
+    robots: ["אלפא", "בטא", "גמא", "דלתא"],
+    statements: [
+      "״בטא משקר.״",
+      "״גמא ודלתא מאותו סוג – שניהם דוברי אמת או ששניהם שקרנים.״",
+      "״בדיוק אחד מארבעתנו דובר אמת.״",
+      "״אלפא וגמא מסוגים שונים.״"
+    ],
+    // truth value of each statement given the world t=[A,B,C,D] and n = number of truth-tellers
+    evaluate: function (t, n) { return [!t[1], t[2] === t[3], n === 1, t[0] !== t[2]]; },
+    options: [
+      { label: "רק בטא", set: [1] },
+      { label: "אלפא ודלתא", set: [0, 3] },
+      { label: "אלפא וגמא", set: [0, 2] },
+      { label: "בטא וגמא", set: [1, 2] },
+      { label: "בטא, גמא ודלתא", set: [1, 2, 3] },
+      { label: "רק דלתא", set: [3] }
+    ],
+    answerIndex: 1
+  },
+  room4: {
+    // shapes: c = circle, s = square, t = triangle, kg = weight block
+    scales: [
+      { left: { c: 2 }, right: { t: 3 } },
+      { left: { s: 1, t: 1 }, right: { c: 2 } },
+      { left: { c: 1, s: 1, t: 1 }, right: { kg: 18 } }
+    ],
+    question: { s: 1, c: 2, t: 2 },
+    answer: "28"
+  },
+  clues: {
+    tri: { sides: 3, digit: 9, from: 1, name: "משולש" },
+    sq: { sides: 4, digit: 5, from: 2, name: "ריבוע" },
+    pent: { sides: 5, digit: 2, from: 3, name: "מחומש" },
+    hex: { sides: 6, digit: 8, from: 4, name: "משושה" }
+  },
+  room5: { answer: "8259" },
+  hintCost: 40,
+  wrongCost: 15,
+  startScore: 1000
+};
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "emily_escape_state";
+  var MUTE_KEY = "emily_escape_muted";
+  var P = PUZZLES;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- state ---------- */
+  function freshState() {
+    return { v: 1, started: false, room: 1, score: P.startScore, hintsUsed: 0,
+      hintsShown: [0, 0, 0, 0, 0, 0], wrong: 0, elapsed: 0, clues: {}, finished: false, finishDate: null };
+  }
+  var S = freshState();
+  function load() {
+    try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); if (o && o.v === 1) S = Object.assign(freshState(), o); } } catch (e) {}
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  var muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch (e) {}
+
+  /* ---------- sound ---------- */
+  var actx = null;
+  function beep(freq, dur, type, delay) {
+    if (muted) return;
+    try {
+      if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = new AC(); }
+      var t0 = actx.currentTime + (delay || 0);
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+    } catch (e) {}
+  }
+  var sfx = {
+    key: function () { beep(660, 0.07, "square"); },
+    bad: function () { beep(180, 0.25, "sawtooth"); beep(140, 0.3, "sawtooth", 0.15); },
+    good: function () { [523, 659, 784, 1047].forEach(function (f, i) { beep(f, 0.18, "triangle", i * 0.11); }); },
+    hint: function () { beep(880, 0.12, "sine"); beep(1175, 0.12, "sine", 0.1); },
+    win: function () { [523, 659, 784, 659, 784, 1047, 1319].forEach(function (f, i) { beep(f, 0.22, "triangle", i * 0.13); }); }
+  };
+
+  /* ---------- helpers ---------- */
+  function fmtTime(s) { var m = Math.floor(s / 60), r = s % 60; var h = Math.floor(m / 60);
+    var mm = String(m % 60).padStart(2, "0"), ss = String(r).padStart(2, "0"); return (h ? h + ":" : "") + mm + ":" + ss; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var FINALS = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+  function normHeb(s) {
+    return String(s).replace(/[\u0591-\u05C7]/g, "").replace(/[\s"'׳״.,!?\-]/g, "")
+      .replace(/[ךםןףץ]/g, function (c) { return FINALS[c]; });
+  }
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function polyPoints(n, cx, cy, r, rot) {
+    var pts = []; for (var i = 0; i < n; i++) { var a = rot + i * 2 * Math.PI / n; pts.push((cx + r * Math.cos(a)).toFixed(1) + "," + (cy + r * Math.sin(a)).toFixed(1)); } return pts.join(" ");
+  }
+  var CLUE_COLORS = { tri: "#9dff3f", sq: "#22e4ff", pent: "#ff3fb4", hex: "#ffc53d" };
+  function clueSvg(key) {
+    var s = svgEl("svg", { viewBox: "0 0 40 40", "aria-hidden": "true" });
+    var c = P.clues[key]; var rot = c.sides === 4 ? Math.PI / 4 : -Math.PI / 2;
+    s.appendChild(svgEl("polygon", { points: polyPoints(c.sides, 20, 21, 16, rot), fill: "none", stroke: CLUE_COLORS[key], "stroke-width": "3" }));
+    return s;
+  }
+
+  /* ---------- UI chrome ---------- */
+  function renderStats() {
+    $("timeVal").textContent = fmtTime(S.elapsed);
+    $("scoreVal").textContent = S.score;
+    $("muteBtn").textContent = muted ? "🔇" : "🔊";
+    $("muteBtn").setAttribute("aria-label", muted ? "הפעלת צלילים" : "השתקה");
+  }
+  function renderProgress() {
+    var p = $("progress"); p.textContent = "";
+    for (var i = 1; i <= 5; i++) { var sp = el("span"); if (S.finished || i < S.room) sp.className = "done"; else if (i === S.room && S.started) sp.className = "cur"; p.appendChild(sp); }
+  }
+  function renderInventory(newKey) {
+    var inv = $("inventory"); inv.textContent = "";
+    inv.appendChild(el("span", "lbl", "🎒 רמזים שנאספו:"));
+    ["tri", "sq", "pent", "hex"].forEach(function (k) {
+      var has = S.clues[k] != null;
+      var slot = el("div", "slot" + (has ? "" : " empty") + (newKey === k ? " new" : ""));
+      slot.appendChild(clueSvg(k));
+      slot.appendChild(el("span", null, has ? "= " + S.clues[k] : "= ?"));
+      slot.title = P.clues[k].name;
+      inv.appendChild(slot);
+    });
+  }
+  function show(id) {
+    ["startScreen", "roomScreen", "certScreen"].forEach(function (s) { $(s).classList.toggle("active", s === id); });
+    var inGame = id !== "startScreen";
+    $("inventory").style.display = inGame ? "" : "none";
+    $("progress").style.display = inGame ? "" : "none";
+  }
+
+  /* ---------- rooms ---------- */
+  var ROOMS = {
+    1: {
+      title: "חדר 1 · מנעול המתמטיקה 🔢",
+      story: "הדלת הראשונה נעולה בכספת עם מקלדת של 4 ספרות. על פתק דבוק כתב ד״ר קוונטוֹב: <b>״הקוד הוא x ואחריו y – שני מספרים דו־ספרתיים זה ליד זה.״</b> מתחת לפתק – שתי משוואות:",
+      puzzle: function (box) {
+        var nb = el("div", "notebook");
+        var d = P.room1;
+        nb.appendChild(el("div", "eq", d.a1 + "x + " + d.b1 + "y = " + d.c1));
+        nb.appendChild(el("div", "eq", d.a2 + "x − y = " + d.c2));
+        nb.appendChild(el("div", "small", "פתרי את מערכת המשוואות, ואז הקלידי את x ואחריו את y (למשל x=12, y=34 → 1234)."));
+        box.appendChild(nb);
+      },
+      lock: "keypad", len: 4,
+      check: function (v) { return v === P.room1.answer; },
+      hints: [
+        "נסי לבטל את y: הכפילי את המשוואה השנייה ב־2 וחברי אותה לראשונה.",
+        "אחרי החיבור מקבלים 7x = 119.",
+        "x = 17. הציבי במשוואה השנייה: 2·17 − y = 5 ⇐ y = 29."
+      ],
+      success: "הכספת נפתחה! 1729 – ״המספר של רמנוג׳אן״: המספר הקטן ביותר שאפשר לכתוב כסכום של שתי חזקות שלישיות בשתי דרכים (1³+12³ = 9³+10³).",
+      clue: "tri"
+    },
+    2: {
+      title: "חדר 2 · חדר הצפנים 🧬",
+      story: "על לוח המעבדה מהבהבת הודעה מוצפנת. ליד הלוח מונחת מגילה ישנה שעליה כתוב: <b>״הראשון הוא האחרון, והאחרון הוא הראשון.״</b>",
+      puzzle: function (box) {
+        var nb = el("div", "notebook");
+        nb.appendChild(el("div", "cipher", P.room2.cipher));
+        nb.appendChild(el("div", "small", "פענחי את ההודעה והקלידי את המילה הסודית (אותיות סופיות ורווחים לא משנים)."));
+        box.appendChild(nb);
+      },
+      lock: "text",
+      check: function (v) { var n = normHeb(v); return [P.room2.answer].concat(P.room2.alsoAccept).some(function (a) { return normHeb(a) === n; }); },
+      hints: [
+        "זהו צופן אתב״ש: א↔ת, ב↔ש, ג↔ר … כל אות מוחלפת באות שבמקום המקביל מסוף האלף־בית.",
+        "חצי טבלה: א↔ת · ב↔ש · ג↔ר · ד↔ק · ה↔צ · ו↔פ · ז↔ע · ח↔ס · ט↔נ · י↔מ · כ↔ל",
+        "המילה הראשונה מפוענחת ל״המפתח״. המילה הסודית היא המילה האחרונה בהודעה."
+      ],
+      success: "פוענח: ״המפתח לדלת הבאה הוא המילה חירות״. צופן אתב״ש מופיע כבר בתנ״ך – ״ששך״ בספר ירמיהו הוא ״בבל״!",
+      clue: "sq"
+    },
+    3: {
+      title: "חדר 3 · חדר הרובוטים 🤖",
+      story: "ארבעה רובוטים שומרים על הדלת. כל רובוט הוא <b>דובר אמת</b> (תמיד אומר אמת) או <b>שקרן</b> (תמיד משקר). הדלת תיפתח רק אם תצביעי בדיוק על כל דוברי האמת.",
+      puzzle: function (box) {
+        var wrap = el("div", "robots");
+        P.room3.robots.forEach(function (r, i) {
+          var c = el("div", "robot");
+          c.appendChild(el("div", "nm", "🤖 " + r + ":"));
+          c.appendChild(el("div", null, P.room3.statements[i]));
+          wrap.appendChild(c);
+        });
+        box.appendChild(wrap);
+        box.appendChild(el("div", "small", "מי הם דוברי האמת?"));
+      },
+      lock: "choices",
+      check: function (v) { return v === P.room3.answerIndex; },
+      hints: [
+        "התחילי מגמא: אם גמא דובר אמת, הוא היחיד שדובר אמת. מה זה אומר על אלפא ובטא (אחד מהם טוען שהשני משקר)?",
+        "אלפא ובטא תמיד מסוגים שונים (אחד טוען שהשני משקר), לכן לפחות אחד מהם דובר אמת – ולכן גמא שקרן.",
+        "גמא שקרן. דלתא אומר שאלפא וגמא שונים – בדקי מה קורה אם בטא דובר אמת לעומת אם אלפא דובר אמת."
+      ],
+      success: "נכון! אלפא ודלתא דוברי אמת, בטא וגמא שקרנים – בדיוק 2 דוברי אמת.",
+      clue: "pent"
+    },
+    4: {
+      title: "חדר 4 · חדר המאזניים ⚖️",
+      story: "שלושה מאזניים מאוזנים לגמרי עומדים על השולחן. כל הצורות מאותו סוג שוקלות אותו דבר. על המנעול כתוב: <b>״כמה ק״ג שוקלת הערימה שבתמונה האחרונה?״</b>",
+      puzzle: function (box) {
+        var g = el("div", "scales");
+        P.room4.scales.forEach(function (sc) { g.appendChild(drawScale(sc.left, sc.right)); });
+        box.appendChild(g);
+        var q = el("div", "notebook question");
+        q.appendChild(el("div", null, "❓ כמה שוקלת הערימה הזאת?"));
+        q.appendChild(drawPile(P.room4.question));
+        box.appendChild(q);
+      },
+      lock: "keypad", len: 3,
+      check: function (v) { return String(parseInt(v, 10)) === P.room4.answer; },
+      hints: [
+        "ממאזניים 1: שני עיגולים = שלושה משולשים, כלומר עיגול = 1.5 משולשים.",
+        "ממאזניים 2: ריבוע + משולש = 2 עיגולים = 3 משולשים, לכן ריבוע = 2 משולשים. עכשיו הביעי את מאזניים 3 במשולשים בלבד.",
+        "4.5 משולשים = 18 ק״ג ⇐ משולש = 4, עיגול = 6, ריבוע = 8."
+      ],
+      success: "מדויק! משולש = 4 ק״ג, עיגול = 6 ק״ג, ריבוע = 8 ק״ג, והערימה שוקלת 8 + 12 + 8 = 28 ק״ג.",
+      clue: "hex"
+    },
+    5: {
+      title: "חדר 5 · דלת היציאה 🚪",
+      story: "זו הדלת האחרונה! המנעול בנוי מ־4 ספרות. על הדלת חרוטה חידה: <b>״ספרי את הצלעות: הצורה העשירה בצלעות פותחת, והענייה בצלעות סוגרת.״</b> השתמשי בכרטיסי הרמזים שאספת.",
+      puzzle: function (box) {
+        var cards = el("div", "cards");
+        ["tri", "hex", "sq", "pent"].forEach(function (k) {
+          var c = el("div", "card"); c.appendChild(clueSvg(k));
+          c.appendChild(el("div", "d", S.clues[k] != null ? String(S.clues[k]) : "?"));
+          c.appendChild(el("div", "small", P.clues[k].name));
+          cards.appendChild(c);
+        });
+        box.appendChild(cards);
+      },
+      lock: "keypad", len: 4,
+      check: function (v) { return v === P.room5.answer; },
+      hints: [
+        "כל כרטיס הוא צורה + ספרה. צריך לסדר את 4 הספרות לפי מספר הצלעות של הצורות.",
+        "משושה = 6 צלעות, מחומש = 5, ריבוע = 4, משולש = 3. מהגדול לקטן!",
+        "הקוד מתחיל בספרה של המשושה: 8…"
+      ],
+      success: "הדלת האחרונה נפתחת… אוויר צח! אמילי בחוץ!",
+      clue: null
+    }
+  };
+
+  var SHAPE_COLORS = { c: "#22e4ff", s: "#ff3fb4", t: "#9dff3f" };
+  function drawShapeInto(svg, kind, x, y) {
+    if (kind === "c") svg.appendChild(svgEl("circle", { cx: x, cy: y - 11, r: 11, fill: SHAPE_COLORS.c }));
+    else if (kind === "s") svg.appendChild(svgEl("rect", { x: x - 11, y: y - 22, width: 22, height: 22, fill: SHAPE_COLORS.s, rx: 2 }));
+    else if (kind === "t") svg.appendChild(svgEl("polygon", { points: (x - 12) + "," + y + " " + (x + 12) + "," + y + " " + x + "," + (y - 22), fill: SHAPE_COLORS.t }));
+  }
+  function pileItems(p) { var arr = []; ["c", "s", "t"].forEach(function (k) { for (var i = 0; i < (p[k] || 0); i++) arr.push(k); }); return arr; }
+  function drawPan(svg, pile, cx, baseY) {
+    if (pile.kg) {
+      svg.appendChild(svgEl("rect", { x: cx - 26, y: baseY - 30, width: 52, height: 30, rx: 6, fill: "#ffc53d" }));
+      var tx = svgEl("text", { x: cx, y: baseY - 10, "text-anchor": "middle", "font-size": "14", "font-weight": "800", fill: "#0b0f1a" });
+      tx.textContent = pile.kg + " ק״ג"; svg.appendChild(tx); return;
+    }
+    var items = pileItems(pile), w = 26, start = cx - (items.length - 1) * w / 2;
+    items.forEach(function (k, i) { drawShapeInto(svg, k, start + i * w, baseY); });
+  }
+  function drawScale(left, right) {
+    var svg = svgEl("svg", { viewBox: "0 0 240 150", role: "img", "aria-label": "מאזניים מאוזנים" });
+    svg.appendChild(svgEl("rect", { x: 100, y: 132, width: 40, height: 8, rx: 3, fill: "#5b6b92" }));
+    svg.appendChild(svgEl("line", { x1: 120, y1: 132, x2: 120, y2: 40, stroke: "#5b6b92", "stroke-width": 5 }));
+    svg.appendChild(svgEl("polygon", { points: "112,40 128,40 120,30", fill: "#9aa8c9" }));
+    svg.appendChild(svgEl("line", { x1: 30, y1: 40, x2: 210, y2: 40, stroke: "#9aa8c9", "stroke-width": 4, "stroke-linecap": "round" }));
+    [[55, left], [185, right]].forEach(function (pp) {
+      var cx = pp[0];
+      svg.appendChild(svgEl("line", { x1: cx, y1: 40, x2: cx - 30, y2: 100, stroke: "#5b6b92", "stroke-width": 1.5 }));
+      svg.appendChild(svgEl("line", { x1: cx, y1: 40, x2: cx + 30, y2: 100, stroke: "#5b6b92", "stroke-width": 1.5 }));
+      svg.appendChild(svgEl("path", { d: "M" + (cx - 44) + " 100 Q " + cx + " 118 " + (cx + 44) + " 100 Z", fill: "#24345a", stroke: "#9aa8c9", "stroke-width": 1.5 }));
+      drawPan(svg, pp[1], cx, 100);
+    });
+    return svg;
+  }
+  function drawPile(p) {
+    var items = pileItems(p);
+    var svg = svgEl("svg", { viewBox: "0 0 240 60", role: "img", "aria-label": "ערימת צורות" });
+    var w = 34, start = 120 - (items.length - 1) * w / 2;
+    items.forEach(function (k, i) { drawShapeInto(svg, k, start + i * w, 45); });
+    return svg;
+  }
+
+  /* ---------- lock widgets ---------- */
+  var entry = "";
+  function buildLock(room) {
+    var lock = $("lock"); lock.textContent = ""; entry = "";
+    if (room.lock === "keypad") {
+      var disp = el("div", "display", ""); disp.id = "disp"; disp.setAttribute("aria-live", "polite");
+      lock.appendChild(disp);
+      var kp = el("div", "keypad");
+      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✔"].forEach(function (k) {
+        var b = el("button", "key" + (k === "✔" ? " ok" : k === "⌫" ? " del" : ""), k); b.type = "button";
+        b.setAttribute("aria-label", k === "✔" ? "אישור" : k === "⌫" ? "מחיקה" : k);
+        b.addEventListener("click", function () { keyPress(k, room); });
+        kp.appendChild(b);
+      });
+      lock.appendChild(kp);
+      updateDisp(room);
+    } else if (room.lock === "text") {
+      var inp = el("input", "textin"); inp.id = "wordIn"; inp.type = "text"; inp.setAttribute("dir", "rtl");
+      inp.setAttribute("autocomplete", "off"); inp.setAttribute("aria-label", "המילה הסודית"); inp.placeholder = "הקלידי את המילה…";
+      lock.appendChild(inp);
+      var row = el("div", "row"); row.style.justifyContent = "center";
+      var sb = el("button", "btn primary", "🔑 נסי לפתוח"); sb.type = "button";
+      sb.addEventListener("click", function () { submit(inp.value, room); });
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(inp.value, room); });
+      row.appendChild(sb); lock.appendChild(row);
+    } else if (room.lock === "choices") {
+      var ch = el("div", "choices");
+      P.room3.options.forEach(function (o, i) {
+        var b = el("button", "choice", o.label); b.type = "button";
+        b.addEventListener("click", function () { submit(i, room); });
+        ch.appendChild(b);
+      });
+      lock.appendChild(ch);
+    }
+  }
+  function updateDisp(room) {
+    var d = $("disp"); if (!d) return;
+    var s = entry; while (s.length < room.len) s += "_"; d.textContent = s;
+  }
+  function keyPress(k, room) {
+    if (k === "⌫") { entry = entry.slice(0, -1); sfx.key(); }
+    else if (k === "✔") { if (entry.length) submit(entry, room); return; }
+    else if (entry.length < room.len) { entry += k; sfx.key(); }
+    updateDisp(room);
+  }
+  document.addEventListener("keydown", function (e) {
+    var room = ROOMS[S.room];
+    if (!$("roomScreen").classList.contains("active") || $("overlay").classList.contains("show") || !room || room.lock !== "keypad") return;
+    if (/^[0-9]$/.test(e.key)) keyPress(e.key, room);
+    else if (e.key === "Backspace") keyPress("⌫", room);
+    else if (e.key === "Enter") keyPress("✔", room);
+  });
+
+  function feedback(msg, good) { var f = $("feedback"); f.textContent = msg; f.className = "feedback " + (good ? "good" : "bad"); }
+  var WRONG_MSGS = ["❌ המנעול לא זז. נסי שוב!", "❌ לא נכון… ד״ר קוונטוֹב צוחק ברקע.", "❌ אזעקה קטנה! בדקי שוב את החישוב.", "❌ כמעט? אולי רמז יעזור."];
+  function submit(v, room) {
+    if (room.check(v)) { solved(room); return; }
+    S.wrong++; S.score = Math.max(0, S.score - P.wrongCost); save(); renderStats();
+    sfx.bad();
+    feedback(WRONG_MSGS[S.wrong % WRONG_MSGS.length] + " (−" + P.wrongCost + ")", false);
+    var lk = $("lock"); lk.classList.remove("shake"); void lk.offsetWidth; lk.classList.add("shake");
+    if (room.lock === "keypad") { entry = ""; updateDisp(room); }
+  }
+  function confetti() {
+    var colors = ["#22e4ff", "#ff3fb4", "#9dff3f", "#ffc53d"];
+    for (var i = 0; i < 60; i++) {
+      var c = el("div", "confetti");
+      c.style.insetInlineStart = Math.random() * 100 + "vw";
+      c.style.background = colors[i % 4];
+      c.style.animationDuration = (1.6 + Math.random() * 1.8) + "s";
+      c.style.animationDelay = Math.random() * 0.5 + "s";
+      document.body.appendChild(c);
+      setTimeout(function (n) { return function () { n.remove(); }; }(c), 4200);
+    }
+  }
+  function solved(room) {
+    var n = S.room, key = room.clue;
+    if (key) S.clues[key] = P.clues[key].digit;
+    S.room = n + 1;
+    if (n === 5) { S.finished = true; S.finishDate = new Date().toISOString(); }
+    save(); renderStats(); renderProgress(); renderInventory(key);
+    sfx.good(); confetti();
+    feedback("✅ נפתח!", true);
+    var extra = $("ovExtra"); extra.textContent = "";
+    if (key) {
+      var cards = el("div", "cards"), c = el("div", "card");
+      c.appendChild(clueSvg(key)); c.appendChild(el("div", "d", String(P.clues[key].digit)));
+      c.appendChild(el("div", "small", "כרטיס רמז: " + P.clues[key].name));
+      cards.appendChild(c); extra.appendChild(cards);
+    }
+    openOverlay(n === 5 ? "🏆" : "🔓", n === 5 ? "ברחת!" : "הדלת נפתחה!", room.success, false,
+      [{ label: n === 5 ? "🎓 לתעודה" : "➡️ לחדר הבא", cls: "btn primary", fn: function () { closeOverlay(); if (n === 5) { sfx.win(); showCert(); } else renderRoom(); } }]);
+  }
+
+  /* ---------- hints ---------- */
+  function renderHints(room) {
+    var shown = S.hintsShown[S.room] || 0, h = $("hints"); h.textContent = "";
+    for (var i = 0; i < shown; i++) h.appendChild(el("div", "hintbox", "💡 רמז " + (i + 1) + ": " + room.hints[i]));
+    $("hintBtn").disabled = shown >= room.hints.length;
+    $("hintInfo").textContent = shown >= room.hints.length ? "נוצלו כל הרמזים בחדר הזה" : "נותרו " + (room.hints.length - shown) + " רמזים · כל רמז −" + P.hintCost;
+  }
+  $("hintBtn").addEventListener("click", function () {
+    var room = ROOMS[S.room]; if (!room) return;
+    var shown = S.hintsShown[S.room] || 0; if (shown >= room.hints.length) return;
+    S.hintsShown[S.room] = shown + 1; S.hintsUsed++; S.score = Math.max(0, S.score - P.hintCost);
+    save(); renderStats(); renderHints(room); sfx.hint();
+  });
+
+  /* ---------- overlay ---------- */
+  function openOverlay(icon, title, text, warn, buttons) {
+    $("ovIcon").textContent = icon; $("ovTitle").textContent = title; $("ovText").textContent = text;
+    $("modal").classList.toggle("warn", !!warn);
+    var bwrap = $("ovButtons"); bwrap.textContent = "";
+    buttons.forEach(function (b) { var x = el("button", b.cls, b.label); x.type = "button"; x.addEventListener("click", b.fn); bwrap.appendChild(x); });
+    $("overlay").classList.add("show");
+    var first = bwrap.querySelector("button"); if (first) first.focus();
+  }
+  function closeOverlay() { $("overlay").classList.remove("show"); $("ovExtra").textContent = ""; }
+
+  /* ---------- flow ---------- */
+  function renderRoom() {
+    if (S.finished || S.room > 5) { showCert(); return; }
+    var room = ROOMS[S.room];
+    $("roomTitle").textContent = room.title;
+    $("roomStory").innerHTML = room.story;
+    var pz = $("roomPuzzle"); pz.textContent = ""; room.puzzle(pz);
+    buildLock(room);
+    $("feedback").textContent = ""; $("feedback").className = "feedback";
+    renderHints(room); renderProgress(); renderInventory(); renderStats();
+    show("roomScreen");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function showCert() {
+    $("cTime").textContent = fmtTime(S.elapsed);
+    $("cScore").textContent = S.score;
+    $("cHints").textContent = S.hintsUsed;
+    $("cWrong").textContent = S.wrong;
+    var d = S.finishDate ? new Date(S.finishDate) : new Date();
+    $("cDate").textContent = d.toLocaleDateString("he-IL");
+    var rank = S.score >= 950 ? "🧠 דרגה: גאונה מוחלטת – ד״ר קוונטוֹב בהלם!" : S.score >= 800 ? "🚀 דרגה: חוקרת מצטיינת!" : S.score >= 600 ? "🔬 דרגה: מדענית צעירה ונחושה!" : "💪 דרגה: לא מוותרת לעולם!";
+    $("cRank").textContent = rank;
+    renderProgress(); renderInventory(); renderStats();
+    show("certScreen");
+  }
+  function startNew() {
+    S = freshState(); S.started = true; save(); renderRoom();
+  }
+  function goStart() {
+    $("continueBtn").style.display = (S.started && !S.finished) ? "" : "none";
+    $("startBtn").textContent = (S.started && !S.finished) ? "🆕 משחק חדש" : "🚀 התחילי לברוח";
+    renderStats(); show("startScreen");
+  }
+
+  $("startBtn").addEventListener("click", function () {
+    if (S.started && !S.finished) confirmRestart(); else startNew();
+  });
+  $("continueBtn").addEventListener("click", function () { if (S.finished) showCert(); else renderRoom(); });
+  function confirmRestart() {
+    openOverlay("⚠️", "להתחיל מחדש?", "כל ההתקדמות, הזמן והניקוד יימחקו.", true, [
+      { label: "כן, מההתחלה", cls: "btn magenta", fn: function () { closeOverlay(); try { localStorage.removeItem(KEY); } catch (e) {} startNew(); } },
+      { label: "ביטול", cls: "btn", fn: closeOverlay }
+    ]);
+  }
+  $("restartBtn").addEventListener("click", confirmRestart);
+  $("playAgainBtn").addEventListener("click", confirmRestart);
+  $("printBtn").addEventListener("click", function () { window.print(); });
+  $("muteBtn").addEventListener("click", function () {
+    muted = !muted; try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) {}
+    renderStats(); if (!muted) sfx.key();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && $("overlay").classList.contains("show") && $("modal").classList.contains("warn")) closeOverlay();
+  });
+
+  setInterval(function () {
+    if (S.started && !S.finished && $("roomScreen").classList.contains("active") && !document.hidden) {
+      S.elapsed++; renderStats(); if (S.elapsed % 3 === 0) save();
+    }
+  }, 1000);
+  window.addEventListener("pagehide", save);
+
+  load();
+  if (S.finished) showCert();
+  else goStart();
+  renderProgress(); renderInventory();
+})();
+</script>
+</body>
+</html>
